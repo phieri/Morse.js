@@ -13,7 +13,7 @@ Load `src/audio-player.js` first, then jQuery, then the plugin:
 
 ``` html
 <script src="src/audio-player.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.min.js"></script>
+<script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
 <script src="jquery.morse.js"></script>
 ```
 
@@ -56,23 +56,6 @@ playMorseSymbols('._  _...  ._. | ...').then(() => console.log('done'));
 
 When a new Morse playback request starts, any existing playback is stopped first so the latest request is the only audible one.
 
-## Events
-
-In addition, there are two namespaced events that you can `trigger` and `bind` to:
-
-- `morse.emit` – Generates and plays the tones for Morse code elements
-- `morse.mute` – Stops any active Morse audio playback
-
-Example:
-
-``` javascript
-// Manually trigger Morse code playback
-$("p.morse-code").trigger("morse.emit");
-
-// Stop playback
-$("#morse-code-output").trigger("morse.mute");
-```
-
 ## Audio API (`src/audio-player.js`)
 
 The audio module can be used standalone, independent of jQuery. It exposes a shared controller that stops any current playback before starting the next request:
@@ -103,7 +86,7 @@ The library automatically selects `'web-audio'` when `AudioContext` is available
 
 ## Requirements
 
-- jQuery 1.7+ (compatible with jQuery 4.0+)
+- jQuery 4.1.0+
 
 ## Credit
 

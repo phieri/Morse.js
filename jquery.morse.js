@@ -21,15 +21,14 @@
     // CommonJS / Node.js bundler
     module.exports = factory(require('jquery'), require('./src/audio-player'));
   } else {
-    // Browser global – expose as window.Morse for backwards compatibility
-    root.Morse = factory(root.jQuery || root.$, root.MorseAudioPlayer);
+    factory(root.jQuery || root.$, root.MorseAudioPlayer);
   }
 }(typeof globalThis !== 'undefined' ? globalThis
   : typeof window    !== 'undefined' ? window : this,
 function ($, MorseAudioPlayer) {
   'use strict';
 
-  const Morse = {
+  var Morse = {
     wpm: 12,
     code: {
       "a": "._",    "b": "_...",  "c": "_._.",  "d": "_..",
@@ -56,14 +55,16 @@ function ($, MorseAudioPlayer) {
       "!": "_._.__", "@": ".__._."
     },
 
-    annotate(el) {
-      const $el = $(el);
-      const tokens = $el.text().trim().split(/\s+/).filter(Boolean);
+    annotate: function (el) {
+      var $el = $(el);
+      var text = $el.text().trim();
+      var tokens = text ? text.split(/\s+/) : [];
 
       $el.empty();
 
-      const rubyElements = [];
-      for (const token of tokens) {
+      var rubyElements = [];
+      for (var i = 0; i < tokens.length; i++) {
+        var token = tokens[i];
         rubyElements.push(Morse.createRubyNode(token, Morse.encodeToken(token)));
       }
 
@@ -71,22 +72,21 @@ function ($, MorseAudioPlayer) {
         $el.append(rubyElements);
       }
 
-      Morse.ensureOutputController($el);
       $el.each(function () {
-        const $element = $(this);
-        // Remove only the handlers that this plugin added earlier.
-        $element.off('morse.emit.morsePlugin click.morsePlugin');
-        $element.on('morse.emit.morsePlugin', Morse.emit);
+        var $element = $(this);
+        $element.off('click.morsePlugin');
         $element.on('click.morsePlugin', function () {
-          $(this).trigger('morse.emit');
+          Morse.emit.call(this);
         });
       });
     },
 
-    encodeToken(token) {
-      const symbols = [];
-      for (const char of token) {
-        const symbol = Morse.code[char.toLowerCase()];
+    encodeToken: function (token) {
+      var symbols = [];
+      var text = typeof token === 'string' ? token : '';
+      for (var i = 0; i < text.length; i++) {
+        var char = text.charAt(i);
+        var symbol = Morse.code[char.toLowerCase()];
         if (symbol) {
           symbols.push(symbol);
         }
@@ -94,40 +94,21 @@ function ($, MorseAudioPlayer) {
       return symbols;
     },
 
-    createRubyNode(token, symbols) {
-      const ruby = $('<ruby class="morse-code"></ruby>');
+    createRubyNode: function (token, symbols) {
+      var ruby = $('<ruby class="morse-code"></ruby>');
       ruby.append($('<rb></rb>').text(token));
       ruby.append($('<rt></rt>').text(symbols.join(' ') + '\u00A0'));
       return ruby;
     },
 
-    ensureOutputController($el) {
-      if ($('#morse-code-output').length > 0) {
-        return;
-      }
-
-      // Keep a lightweight element with the well-known id so that existing
-      // code triggering "morse.mute" on "#morse-code-output" keeps working.
-      $('<span id="morse-code-output"></span>')
-        .on('morse.mute', () => {
-          if (MorseAudioPlayer) {
-            MorseAudioPlayer.stopPlayback();
-          }
-        })
-        .insertAfter($el.last());
-    },
-
-    emit() {
+    emit: function () {
       if (!MorseAudioPlayer) {
         console.warn('Morse.js: audio-player.js not loaded - audio playback unavailable.');
         return;
       }
 
-      // Stop any in-progress playback and notify legacy listeners.
-      $('#morse-code-output').trigger('morse.mute');
-
-      const symbols = [];
-      const $el = $(this);
+      var symbols = [];
+      var $el = $(this);
       $el.find('rt').each(function () {
         symbols.push($(this).text());
       });
@@ -139,8 +120,9 @@ function ($, MorseAudioPlayer) {
   };
 
   $.fn.extend({
-    morseCode(options = {}) {
-      if (options.wpm) {
+    morseCode: function (options) {
+      if (options && typeof options.wpm === 'number' &&
+          isFinite(options.wpm) && options.wpm > 0) {
         Morse.wpm = options.wpm;
       }
       return this.each(function () {
